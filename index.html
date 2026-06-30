@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Identidad Comunicativa · AFD (PREVIEW)</title>
+<title>Identidad Comunicativa · AFD</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -290,8 +290,12 @@ async function doLogin() {
   var btn = document.getElementById('btn-login');
   var err = document.getElementById('login-error');
   btn.disabled = true; btn.textContent = 'Comprobando...'; err.style.display = 'none';
-  var res = await db.from('alumnos').select('id,nombre,email,activo').eq('email',email).single();
-  if (res.error || !res.data) {
+  var res = await db.from('alumnos').select('id,nombre,email,activo').eq('email',email).maybeSingle();
+  if (res.error) {
+    err.textContent = 'No se pudo comprobar tu acceso. Revisa tu conexión e inténtalo de nuevo.';
+    err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Entrar'; return;
+  }
+  if (!res.data) {
     err.textContent = 'Este correo no está autorizado. Contacta con Cristina.';
     err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Entrar'; return;
   }
@@ -304,6 +308,7 @@ async function doLogin() {
   document.getElementById('user-name').textContent = res.data.nombre.split(' ')[0];
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app-screen').style.display = 'block';
+  btn.disabled = false; btn.textContent = 'Entrar';
   await cargarProgreso();
 }
 function doLogout() {
@@ -335,7 +340,8 @@ function getReglasPropias() {
 }
 // CARGAR PROGRESO
 async function cargarProgreso() {
-  var res = await db.from('ejercicio_identidad_comunicativa').select('*').eq('alumno_id', alumnoId).single();
+  var res = await db.from('ejercicio_identidad_comunicativa').select('*').eq('alumno_id', alumnoId).maybeSingle();
+  if (res.error) { mostrarAutosave('error','No se pudo recuperar tu progreso. Revisa tu conexión.'); return; }
   if (!res.data) { return; }
   ejercicioId = res.data.id;
   var d = res.data;
@@ -376,15 +382,14 @@ async function saveProgress() {
     porcentaje_completado: calcPct(),
     completado: calcPct() === 100,
   };
-  var res;
-  if (ejercicioId) {
-    res = await db.from('ejercicio_identidad_comunicativa').update(payload).eq('id', ejercicioId);
-  } else {
-    res = await db.from('ejercicio_identidad_comunicativa').insert(payload).select('id').single();
-    if (res.data) ejercicioId = res.data.id;
-  }
-  if (res.error) mostrarAutosave('error','Error al guardar. Revisa tu conexión.');
-  else { mostrarAutosave('guardado','Guardado automáticamente ✓'); actualizarProgreso(); }
+  // upsert: 1 fila por alumno (constraint único en alumno_id). Sin riesgo de duplicados.
+  var res = await db.from('ejercicio_identidad_comunicativa')
+    .upsert(payload, { onConflict: 'alumno_id' })
+    .select('id').single();
+  if (res.error) { mostrarAutosave('error','Error al guardar. Revisa tu conexión.'); return; }
+  if (res.data) ejercicioId = res.data.id;
+  mostrarAutosave('guardado','Guardado automáticamente ✓');
+  actualizarProgreso();
 }
 function v(id) { var el = document.getElementById(id); return el ? el.value : ''; }
 function calcPct() {
@@ -485,20 +490,6 @@ function showToast(msg) {
   t.classList.add('show');
   setTimeout(function(){ t.classList.remove('show'); }, 3500);
 }
-</script>
-<script>
-/* ===== MODO PREVIEW · sin login ni  (solo para que Cris revise la UX) ===== */
-doLogin = function(){ enterDemo(); };
-saveProgress = async function(){ mostrarAutosave('guardado','Modo preview · no se guarda en base de datos'); actualizarProgreso(); };
-cargarProgreso = async function(){ /* no-op en preview */ };
-function enterDemo(){
-  alumnoId = 'demo';
-  alumnoNombre = 'Cris (preview)';
-  document.getElementById('user-name').textContent = 'Preview';
-  document.getElementById('login-screen').style.display = 'none';
-  document.getElementById('app-screen').style.display = 'block';
-}
-enterDemo();
 </script>
 </body>
 </html>
