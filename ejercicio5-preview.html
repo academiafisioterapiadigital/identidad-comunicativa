@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Identidad Comunicativa · AFD (PREVIEW)</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f5f4f0;color:#1a1a1a;min-height:100vh;padding:2rem 1rem}
+.container{max-width:720px;margin:0 auto}
+/* LOGIN */
+.login-wrap{min-height:80vh;display:flex;align-items:center;justify-content:center}
+.login-card{background:#fff;border:1px solid #e0ddd6;border-radius:16px;padding:2.5rem 2rem;width:100%;max-width:420px;text-align:center}
+.login-card h2{font-size:20px;font-weight:700;color:#111;margin-bottom:6px}
+.login-card p{font-size:14px;color:#888;margin-bottom:1.75rem;line-height:1.6}
+.login-card input{width:100%;padding:12px 16px;font-size:15px;border:1px solid #ddd;border-radius:10px;margin-bottom:12px;font-family:inherit;transition:border-color .15s;text-align:center}
+.login-card input:focus{outline:none;border-color:#38ada9;box-shadow:0 0 0 3px rgba(56,173,169,.1)}
+.btn-login{width:100%;padding:12px;background:#38ada9;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s}
+.btn-login:hover{background:#2a8a86}
+.btn-login:disabled{background:#a8d8d7;cursor:not-allowed}
+.login-error{margin-top:12px;font-size:13px;color:#c0392b;background:#fdf0ef;border-radius:8px;padding:10px;display:none}
+/* HEADER */
+.header{margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:1px solid #e0ddd6;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.header-text h1{font-size:22px;font-weight:700;color:#111;margin-bottom:4px}
+.header-text p{font-size:14px;color:#888;line-height:1.5}
+.header-user{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.user-badge{font-size:13px;color:#2a8a86;background:#e8f7f7;padding:6px 12px;border-radius:20px;font-weight:500}
+.btn-salir{font-size:13px;color:#999;background:none;border:1px solid #ddd;border-radius:8px;padding:6px 12px;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-salir:hover{color:#333;border-color:#bbb}
+/* STEP BAR */
+.step-bar{display:flex;margin-bottom:1.75rem;border-radius:10px;overflow:hidden;border:1px solid #e0ddd6}
+.step-item{flex:1;padding:10px 4px;text-align:center;font-size:11px;font-weight:500;color:#999;background:#fff;cursor:pointer;transition:all .2s;border-right:1px solid #e0ddd6}
+.step-item:last-child{border-right:none}
+.step-item.active{background:#38ada9;color:#fff}
+.step-item.done{background:#e8f7f7;color:#2a8a86}
+.step-num{display:block;font-size:10px;opacity:.7;margin-bottom:2px}
+/* PROGRESS */
+.progress-wrap{margin-bottom:1.5rem}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:#888;margin-bottom:6px}
+.progress-bar{height:6px;background:#e0ddd6;border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;background:#38ada9;border-radius:10px;transition:width .4s ease}
+/* AUTOSAVE */
+.autosave-bar{display:flex;align-items:center;gap:8px;font-size:12px;color:#aaa;margin-bottom:1.25rem;min-height:20px}
+.autosave-bar.guardando{color:#38ada9}
+.autosave-bar.guardado{color:#888}
+.autosave-bar.error{color:#c0392b}
+/* VIEWS */
+.view{display:none}
+.view.active{display:block}
+/* SECTION LABEL */
+.section-label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#999;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.section-label::after{content:'';flex:1;height:1px;background:#e0ddd6}
+/* INTRO BOX */
+.intro-box{background:#fff;border:1px solid #e0ddd6;border-radius:10px;padding:16px;margin-bottom:1.5rem;font-size:14px;color:#555;line-height:1.6}
+.intro-box strong{color:#111}
+.intro-box.warn{border-color:#f0c46a;background:#fffaf0}
+/* FIELDS */
+.field-group{margin-bottom:1.25rem}
+.field-label{display:block;font-size:13px;font-weight:600;color:#333;margin-bottom:5px}
+.field-hint{font-size:12px;color:#999;margin-bottom:6px;line-height:1.5}
+input[type="text"],textarea{width:100%;font-size:14px;color:#1a1a1a;background:#fff;border:1px solid #ddd;border-radius:8px;padding:10px 14px;font-family:inherit;resize:vertical;transition:border-color .15s;line-height:1.5}
+input[type="text"]:focus,textarea:focus{outline:none;border-color:#38ada9;box-shadow:0 0 0 3px rgba(56,173,169,.1)}
+textarea{min-height:80px}
+/* EJES (SLIDERS) */
+.eje-block{background:#fff;border:1px solid #e0ddd6;border-radius:10px;padding:16px;margin-bottom:14px}
+.eje-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.eje-head .eje-val{font-size:12px;font-weight:600;color:#2a8a86;background:#e8f7f7;padding:3px 10px;border-radius:20px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:10px;background:#e0ddd6;outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#38ada9;cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#38ada9;cursor:pointer;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.eje-poles{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:#555}
+.eje-hint{font-size:12px;color:#999;margin-top:8px;line-height:1.5}
+/* UMBRAL */
+.umbral-box{background:#fff;border:1px solid #9FE1CB;border-radius:10px;padding:16px;margin-top:1.25rem;display:flex;gap:12px;align-items:flex-start}
+.umbral-box input{accent-color:#38ada9;width:20px;height:20px;flex-shrink:0;margin-top:2px;cursor:pointer}
+.umbral-box label{font-size:13px;color:#333;line-height:1.55;cursor:pointer}
+.umbral-box strong{color:#0F6E56}
+/* REGLA FIJA */
+.regla-fija{background:#e8f7f7;border:1px solid #9FE1CB;border-radius:10px;padding:16px;margin-bottom:14px}
+.regla-fija .quote{font-size:15px;color:#0F6E56;font-weight:600;line-height:1.5;margin-bottom:12px}
+.regla-fija label{display:flex;gap:10px;align-items:center;font-size:13px;color:#333;cursor:pointer}
+.regla-fija input{accent-color:#38ada9;width:18px;height:18px;cursor:pointer}
+/* NAV */
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid #e0ddd6;flex-wrap:wrap;gap:10px}
+.step-info{font-size:13px;color:#999}
+.btn{padding:10px 22px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:all .15s;border:1px solid #ddd;background:#fff;color:#333;font-family:inherit}
+.btn:hover{background:#f0f0f0}
+.btn.primary{background:#38ada9;border-color:#38ada9;color:#fff}
+.btn.primary:hover{background:#2a8a86}
+.btn.dark{background:#111;border-color:#111;color:#fff;padding:12px 28px;font-size:15px}
+.btn.dark:hover{background:#333}
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#111;color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:500;transition:transform .3s ease;z-index:1000;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media print{
+  body{background:#fff;padding:0}
+  .step-bar,.nav-row,.autosave-bar,.header-user,.btn,.toast,#login-screen{display:none!important}
+  .view{display:block!important}
+}
+</style>
+</head>
+<body>
+<!-- LOGIN -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-card">
+    <div style="margin-bottom:1.5rem;display:flex;align-items:center;justify-content:center;">
+      <img src="logo-afd-blanco.png" alt="Academia de Fisioterapia Digital" style="height:60px;width:auto;display:block;">
+    </div>
+    <h2>Identidad Comunicativa</h2>
+    <p>Introduce tu correo electrónico con el que entras a la formación para acceder al ejercicio y guardar tu progreso.</p>
+    <input type="email" id="login-email" placeholder="tucorreo@email.com" onkeydown="if(event.key==='Enter') doLogin()">
+    <button class="btn-login" id="btn-login" onclick="doLogin()">Entrar</button>
+    <div class="login-error" id="login-error"></div>
+  </div>
+</div>
+<!-- APP -->
+<div id="app-screen" style="display:none">
+<div class="container">
+  <div class="header">
+    <div class="header-text">
+      <h1>Identidad Comunicativa</h1>
+      <p>Clase 5 · Decide cómo vas a sonar: una voz que tu paciente entienda y que tú puedas sostener.</p>
+    </div>
+    <div class="header-user">
+      <span class="user-badge" id="user-name">—</span>
+      <button class="btn-salir" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Progreso del ejercicio</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="step-bar">
+    <div class="step-item active" id="step0" onclick="goTo('view-ejes')"><span class="step-num">Bloque 1</span>Tus ejes</div>
+    <div class="step-item" id="step1" onclick="goTo('view-sello')"><span class="step-num">Bloque 2</span>Tu sello</div>
+    <div class="step-item" id="step2" onclick="goTo('view-reglas')"><span class="step-num">Bloque 3</span>Tus reglas</div>
+    <div class="step-item" id="step3" onclick="goTo('view-generar')"><span class="step-num">Bloque 4</span>Generar</div>
+  </div>
+  <div class="autosave-bar" id="autosave-bar">
+    <span id="autosave-text">Los cambios se guardan automáticamente</span>
+  </div>
+  <!-- BLOQUE 1: EJES -->
+  <div class="view active" id="view-ejes">
+    <p class="section-label">Bloque 1 · Tus 4 ejes</p>
+    <div class="intro-box">Antes de marcar nada, ten a mano tu <strong>Mapa de Empatía (Clase 4)</strong>. Vas a mirar la <strong>curva emocional</strong> de tu paciente para decidir cómo sonar. La idea no es "ser tú a tope" — es <strong>hacer match</strong>: si tu paciente parte de vergüenza o resignación, todavía no le hablas desde la confrontación.</div>
+    <div class="intro-box">Coloca cada eje del 1 al 5. <strong>Decisión rápida, sin sobrepensar.</strong> Es tu voz de arranque para las próximas 4 semanas, no tu identidad definitiva.</div>
+
+    <div class="eje-block">
+      <div class="eje-head">
+        <span class="field-label" style="margin:0">Cercanía ↔ Autoridad</span>
+        <span class="eje-val" id="val_eje_cercania_autoridad">— mueve el control</span>
+      </div>
+      <input type="range" min="1" max="5" step="1" value="3" id="eje_cercania_autoridad" oninput="onEje('eje_cercania_autoridad')">
+      <div class="eje-poles"><span>Cercanía</span><span>Autoridad</span></div>
+      <p class="eje-hint">¿Acompañante cercana o experta que ordena? Puedes tener algo de ambas, pero una suele pesar más.</p>
+    </div>
+
+    <div class="eje-block">
+      <div class="eje-head">
+        <span class="field-label" style="margin:0">Cuidado ↔ Confrontación</span>
+        <span class="eje-val" id="val_eje_cuidado_confrontacion">— mueve el control</span>
+      </div>
+      <input type="range" min="1" max="5" step="1" value="3" id="eje_cuidado_confrontacion" oninput="onEje('eje_cuidado_confrontacion')">
+      <div class="eje-poles"><span>Cuidado</span><span>Confrontación</span></div>
+      <p class="eje-hint">¿Acompañas con suavidad o remueves creencias de forma más directa? Mira dónde está tu paciente en la curva.</p>
+    </div>
+
+    <div class="eje-block">
+      <div class="eje-head">
+        <span class="field-label" style="margin:0">Educación ↔ Opinión</span>
+        <span class="eje-val" id="val_eje_educacion_opinion">— mueve el control</span>
+      </div>
+      <input type="range" min="1" max="5" step="1" value="3" id="eje_educacion_opinion" oninput="onEje('eje_educacion_opinion')">
+      <div class="eje-poles"><span>Educación</span><span>Opinión</span></div>
+      <p class="eje-hint">¿Explicas, o además tomas posición? Tomar posición no es tener ego: es tener criterio y mojarte con él.</p>
+    </div>
+
+    <div class="eje-block">
+      <div class="eje-head">
+        <span class="field-label" style="margin:0">Seriedad ↔ Ligereza</span>
+        <span class="eje-val" id="val_eje_seriedad_ligereza">— mueve el control</span>
+      </div>
+      <input type="range" min="1" max="5" step="1" value="3" id="eje_seriedad_ligereza" oninput="onEje('eje_seriedad_ligereza')">
+      <div class="eje-poles"><span>Seriedad</span><span>Ligereza</span></div>
+      <p class="eje-hint">¿Tono sobrio o puedes usar humor y expresiones cotidianas? No te fuerces al humor si no te sale: no lo sostendrás.</p>
+    </div>
+
+    <div class="umbral-box">
+      <input type="checkbox" id="umbral_tecnico" onchange="scheduleAutosave(); actualizarProgreso()">
+      <label for="umbral_tecnico">El umbral que no negocio: <strong>mi paciente no es un colega. Traduzco siempre — sin perder rigor.</strong> Traducir no es vulgarizar; es que me entienda.</label>
+    </div>
+
+    <div class="nav-row">
+      <span class="step-info">Bloque 1 de 4</span>
+      <button class="btn primary" onclick="goTo('view-sello')">Tu sello →</button>
+    </div>
+  </div>
+  <!-- BLOQUE 2: SELLO -->
+  <div class="view" id="view-sello">
+    <p class="section-label">Bloque 2 · Tu sello</p>
+    <div class="intro-box">Dos frases cortas que orientan toda tu voz. <strong>No lo pienses como marca — piénsalo como cómo quieres que te perciba tu paciente.</strong></div>
+    <div class="field-group">
+      <label class="field-label">Quiero que mi cuenta suene más a…</label>
+      <p class="field-hint">Ej: cercana y clara, como una profesional que te explica las cosas sin asustarte.</p>
+      <textarea id="suena_a" oninput="scheduleAutosave()" placeholder="Quiero sonar a..."></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">No quiero que mi cuenta suene a…</label>
+      <p class="field-hint">Ej: ni a clase de máster ni a vendehumos de redes. Lo que te haría cerrar la cuenta de inmediato.</p>
+      <textarea id="no_suena_a" oninput="scheduleAutosave()" placeholder="No quiero sonar a..."></textarea>
+    </div>
+    <div class="field-group">
+      <label class="field-label">De mis referentes adapto la estructura, no la personalidad <span style="color:#bbb;font-weight:400">(opcional)</span></label>
+      <p class="field-hint">¿Qué estructuras admiras y quieres adaptar (tipo de hook, formato, ritmo, CTA)? Sin copiar coletillas ni el humor que no es tuyo.</p>
+      <textarea id="referentes_estructura" oninput="scheduleAutosave()" placeholder="Ej: el formato de 'mito vs realidad' que usa X, la forma de abrir con una pregunta de Y..." style="min-height:60px"></textarea>
+    </div>
+    <div class="nav-row">
+      <button class="btn" onclick="goTo('view-ejes')">← Volver</button>
+      <span class="step-info">Bloque 2 de 4</span>
+      <button class="btn primary" onclick="goTo('view-reglas')">Tus reglas →</button>
+    </div>
+  </div>
+  <!-- BLOQUE 3: REGLAS -->
+  <div class="view" id="view-reglas">
+    <p class="section-label">Bloque 3 · Tus reglas de voz</p>
+    <div class="intro-box">Reglas cortas que te recuerdan cómo hablar cuando dudes. <strong>Con marcar la regla fija ya tienes lo mínimo</strong> — las tuyas son para afinar.</div>
+    <div class="regla-fija">
+      <p class="quote">“Le hablo a mi paciente, no al fisio que me juzga.”</p>
+      <label><input type="checkbox" id="regla_fija_aceptada" onchange="scheduleAutosave(); actualizarProgreso()"> La hago mía. Esta es mi regla de cabecera.</label>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Tus propias reglas <span style="color:#bbb;font-weight:400">(opcional, hasta 4)</span></label>
+      <p class="field-hint">Ej: "No uso tecnicismos si puedo explicarlo con una escena cotidiana." · "Puedo ser directa sin ser agresiva." · "Repito ideas clave aunque sienta que ya las he dicho."</p>
+      <input type="text" id="regla_propia_1" oninput="scheduleAutosave()" placeholder="Regla 1..." style="margin-bottom:8px">
+      <input type="text" id="regla_propia_2" oninput="scheduleAutosave()" placeholder="Regla 2..." style="margin-bottom:8px">
+      <input type="text" id="regla_propia_3" oninput="scheduleAutosave()" placeholder="Regla 3..." style="margin-bottom:8px">
+      <input type="text" id="regla_propia_4" oninput="scheduleAutosave()" placeholder="Regla 4...">
+    </div>
+    <div class="nav-row">
+      <button class="btn" onclick="goTo('view-sello')">← Volver</button>
+      <span class="step-info">Bloque 3 de 4</span>
+      <button class="btn primary" onclick="goTo('view-generar')">Generar →</button>
+    </div>
+  </div>
+  <!-- BLOQUE 4: GENERAR -->
+  <div class="view" id="view-generar">
+    <p class="section-label">Bloque 4 · Genera tu Voz de Arranque</p>
+    <div class="intro-box warn">Para que esto funcione, ten abierto tu <strong>Mapa de Empatía (Clase 4)</strong>. Vas a descargar tu Voz de Arranque y la pegarás <strong>junto con el Mapa de Empatía</strong> en Claude o ChatGPT. La IA hará el match entre la emoción de tu paciente y tu voz.</div>
+    <div class="intro-box"><strong>¿Qué hace la IA con esto?</strong><br>1. Lee la curva emocional de tu paciente y te dice si tus ejes hacen match.<br>2. Si dejaste algo en blanco, te propone una opción y te pregunta si te suena.<br>3. Coge 3 frases reales de tu paciente y las pasa a tu voz (versión técnica / sí dirías / no dirías / a practicar).<br>4. Cierra tus 5 reglas de voz.<br>5. Te da una síntesis lista para usar en la Clase 6.</div>
+    <div style="text-align:center;margin:1.5rem 0">
+      <button class="btn dark" onclick="descargarMD()">⬇️ Descargar mi Voz de Arranque (.md)</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn" onclick="goTo('view-reglas')">← Volver</button>
+      <span class="step-info">Bloque 4 de 4</span>
+      <button class="btn primary" onclick="descargarMD()">Descargar</button>
+    </div>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const SUPABASE_URL = 'https://xmtmezkoebowgsbxeenv.supabase.co';
+const SUPABASE_KEY = 'TU_CLAVE_AQUI';
+const { createClient } = supabase;
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+let alumnoId = null;
+let alumnoNombre = '';
+let ejercicioId = null;
+let saveTimer = null;
+const viewOrder = ['view-ejes','view-sello','view-reglas','view-generar'];
+const ejeData = {
+  eje_cercania_autoridad:    { labels:['','Acompañante cercana','Más bien cercana','Equilibrio','Más bien experta','Experta que ordena'] },
+  eje_cuidado_confrontacion: { labels:['','Mucho cuidado','Más bien suave','Equilibrio','Más bien directa','Confrontación directa'] },
+  eje_educacion_opinion:     { labels:['','Solo educar','Sobre todo educar','Equilibrio','Tomo posición','Opinión marcada'] },
+  eje_seriedad_ligereza:     { labels:['','Muy sobria','Más bien seria','Equilibrio','Bastante ligera','Ligera, con humor'] }
+};
+const ejeIds = Object.keys(ejeData);
+const estado = { ejesTouched:{} };
+// LOGIN
+async function doLogin() {
+  var email = document.getElementById('login-email').value.trim().toLowerCase();
+  if (!email) return;
+  var btn = document.getElementById('btn-login');
+  var err = document.getElementById('login-error');
+  btn.disabled = true; btn.textContent = 'Comprobando...'; err.style.display = 'none';
+  var res = await db.from('alumnos').select('id,nombre,email,activo').eq('email',email).single();
+  if (res.error || !res.data) {
+    err.textContent = 'Este correo no está autorizado. Contacta con Cristina.';
+    err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Entrar'; return;
+  }
+  if (!res.data.activo) {
+    err.textContent = 'Tu acceso está desactivado. Contacta con Cristina.';
+    err.style.display = 'block'; btn.disabled = false; btn.textContent = 'Entrar'; return;
+  }
+  alumnoId = res.data.id;
+  alumnoNombre = res.data.nombre;
+  document.getElementById('user-name').textContent = res.data.nombre.split(' ')[0];
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+  await cargarProgreso();
+}
+function doLogout() {
+  alumnoId = null; alumnoNombre = ''; ejercicioId = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app-screen').style.display = 'none';
+  document.getElementById('login-email').value = '';
+}
+// EJES
+function onEje(id) {
+  estado.ejesTouched[id] = true;
+  renderEjeVal(id);
+  scheduleAutosave();
+  actualizarProgreso();
+}
+function renderEjeVal(id) {
+  var val = parseInt(document.getElementById(id).value);
+  var el = document.getElementById('val_' + id);
+  if (estado.ejesTouched[id]) el.textContent = val + ' · ' + ejeData[id].labels[val];
+  else el.textContent = '— mueve el control';
+}
+function getEjeValue(id) {
+  return estado.ejesTouched[id] ? parseInt(document.getElementById(id).value) : null;
+}
+function getReglasPropias() {
+  var out = [];
+  for (var i=1;i<=4;i++){ var val = v('regla_propia_'+i).trim(); if(val) out.push(val); }
+  return out;
+}
+// CARGAR PROGRESO
+async function cargarProgreso() {
+  var res = await db.from('ejercicio_identidad_comunicativa').select('*').eq('alumno_id', alumnoId).single();
+  if (!res.data) { return; }
+  ejercicioId = res.data.id;
+  var d = res.data;
+  ejeIds.forEach(function(id){
+    if (d[id] !== null && d[id] !== undefined) {
+      document.getElementById(id).value = d[id];
+      estado.ejesTouched[id] = true;
+      renderEjeVal(id);
+    }
+  });
+  ['suena_a','no_suena_a','referentes_estructura'].forEach(function(id){
+    if (d[id]) document.getElementById(id).value = d[id];
+  });
+  document.getElementById('umbral_tecnico').checked = !!d.umbral_tecnico;
+  document.getElementById('regla_fija_aceptada').checked = !!d.regla_fija_aceptada;
+  if (Array.isArray(d.reglas_voz)) {
+    d.reglas_voz.forEach(function(r,i){ var el = document.getElementById('regla_propia_'+(i+1)); if(el) el.value = r; });
+  }
+  actualizarProgreso();
+  mostrarAutosave('guardado','Progreso recuperado ✓');
+}
+// GUARDAR
+function scheduleAutosave() { clearTimeout(saveTimer); mostrarAutosave('guardando','Guardando...'); saveTimer = setTimeout(saveProgress, 1500); }
+async function saveProgress() {
+  if (!alumnoId) return;
+  var payload = {
+    alumno_id: alumnoId,
+    eje_cercania_autoridad: getEjeValue('eje_cercania_autoridad'),
+    eje_cuidado_confrontacion: getEjeValue('eje_cuidado_confrontacion'),
+    eje_educacion_opinion: getEjeValue('eje_educacion_opinion'),
+    eje_seriedad_ligereza: getEjeValue('eje_seriedad_ligereza'),
+    umbral_tecnico: document.getElementById('umbral_tecnico').checked,
+    suena_a: v('suena_a'),
+    no_suena_a: v('no_suena_a'),
+    referentes_estructura: v('referentes_estructura'),
+    regla_fija_aceptada: document.getElementById('regla_fija_aceptada').checked,
+    reglas_voz: getReglasPropias(),
+    porcentaje_completado: calcPct(),
+    completado: calcPct() === 100,
+  };
+  var res;
+  if (ejercicioId) {
+    res = await db.from('ejercicio_identidad_comunicativa').update(payload).eq('id', ejercicioId);
+  } else {
+    res = await db.from('ejercicio_identidad_comunicativa').insert(payload).select('id').single();
+    if (res.data) ejercicioId = res.data.id;
+  }
+  if (res.error) mostrarAutosave('error','Error al guardar. Revisa tu conexión.');
+  else { mostrarAutosave('guardado','Guardado automáticamente ✓'); actualizarProgreso(); }
+}
+function v(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+function calcPct() {
+  var ok = 0, total = 8;
+  ejeIds.forEach(function(id){ if (estado.ejesTouched[id]) ok++; });
+  if (document.getElementById('umbral_tecnico').checked) ok++;
+  if (v('suena_a')) ok++;
+  if (v('no_suena_a')) ok++;
+  if (document.getElementById('regla_fija_aceptada').checked) ok++;
+  return Math.round((ok/total)*100);
+}
+function actualizarProgreso() {
+  var pct = calcPct();
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-pct').textContent = pct+'%';
+}
+function mostrarAutosave(est, texto) {
+  document.getElementById('autosave-bar').className = 'autosave-bar ' + est;
+  document.getElementById('autosave-text').textContent = texto;
+}
+// NAVEGACIÓN
+function goTo(viewId) {
+  document.querySelectorAll('.view').forEach(function(vw){ vw.classList.remove('active'); });
+  document.getElementById(viewId).classList.add('active');
+  var idx = viewOrder.indexOf(viewId);
+  document.querySelectorAll('.step-item').forEach(function(s,i){
+    s.classList.remove('active','done');
+    if(i===idx) s.classList.add('active');
+    else if(i<idx) s.classList.add('done');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+  saveProgress();
+}
+// DESCARGAR MD
+function descargarMD() {
+  saveProgress();
+  var nombre = alumnoNombre || 'Alumna';
+  var fecha = new Date().toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});
+  var md = '# Mi Voz de Arranque\n';
+  md += '### Academia de Fisioterapia Digital · Clase 5 · Identidad Comunicativa\n\n';
+  md += '**Alumna:** ' + nombre + '\n';
+  md += '**Fecha:** ' + fecha + '\n\n';
+  md += '---\n\n';
+  md += '## Contexto para la IA\n\n';
+  md += 'Soy fisioterapeuta. Ya he trabajado mi análisis de mercado, mi perfil, mi reto de historias y mi Mapa de Empatía Profundo (Clase 4). ';
+  md += 'Este documento recoge mi **voz de arranque**: cómo quiero sonar al comunicar con mi paciente. ';
+  md += 'No es mi identidad de marca definitiva — es una dirección de voz sostenible para mis próximas 4 semanas, que usaré para crear contenido en la próxima clase.\n\n';
+  md += '---\n\n';
+  md += '## Bloque 1 · Mis 4 ejes de voz\n\n';
+  var ejeNombres = {
+    eje_cercania_autoridad:'Cercanía ↔ Autoridad',
+    eje_cuidado_confrontacion:'Cuidado ↔ Confrontación',
+    eje_educacion_opinion:'Educación ↔ Opinión',
+    eje_seriedad_ligereza:'Seriedad ↔ Ligereza'
+  };
+  ejeIds.forEach(function(id){
+    var val = getEjeValue(id);
+    if (val !== null) md += '- **' + ejeNombres[id] + ':** ' + val + '/5 — ' + ejeData[id].labels[val] + '\n';
+    else md += '- **' + ejeNombres[id] + ':** (sin decidir — pídele a la IA que te proponga dónde caer según mi paciente)\n';
+  });
+  md += '\n**Umbral innegociable:** ' + (document.getElementById('umbral_tecnico').checked ? 'Sí — traduzco siempre, sin perder rigor. Mi paciente no es un colega.' : '(pendiente de confirmar)') + '\n\n';
+  md += '---\n\n';
+  md += '## Bloque 2 · Mi sello\n\n';
+  if (v('suena_a'))             md += '**Quiero sonar a:** ' + v('suena_a') + '\n\n';
+  if (v('no_suena_a'))          md += '**No quiero sonar a:** ' + v('no_suena_a') + '\n\n';
+  if (v('referentes_estructura')) md += '**De mis referentes adapto la estructura (no la personalidad):** ' + v('referentes_estructura') + '\n\n';
+  md += '---\n\n';
+  md += '## Bloque 3 · Mis reglas de voz\n\n';
+  md += '- ' + (document.getElementById('regla_fija_aceptada').checked ? '**' : '') + 'Le hablo a mi paciente, no al fisio que me juzga.' + (document.getElementById('regla_fija_aceptada').checked ? '** (regla de cabecera)' : '') + '\n';
+  getReglasPropias().forEach(function(r){ md += '- ' + r + '\n'; });
+  md += '\n---\n\n';
+  md += '## Prompt para la IA\n\n';
+  md += 'Pega este documento **junto con tu Mapa de Empatía Profundo (Clase 4)** en Claude o ChatGPT con este mensaje:\n\n';
+  md += '> *"Eres un estratega de comunicación en salud, experto en psicología del paciente. ';
+  md += 'Te adjunto dos documentos: mi **Mapa de Empatía Profundo** y mi **Voz de Arranque**. Léelos juntos.\n\n';
+  md += '1. En mi Mapa de Empatía busca la **Emoción base de partida**, el **Nivel de conciencia** y la **Curva emocional completa** de mi paciente. A partir de dónde está emocionalmente, dime dónde deberían caer idealmente mis 4 ejes para hacer match, y compáralo con donde los he puesto yo. Señala desajustes con una explicación breve (ej.: si parte de vergüenza o resignación, una voz muy confrontativa todavía no hace match).\n\n';
+  md += '2. Si he dejado algún eje o campo sin decidir, no lo dejes en blanco: propón una opción coherente con mi paciente y conmigo, y pregúntame "¿te suena?".\n\n';
+  md += '3. Coge 3 frases reales de mi paciente de las secciones **Qué dice** y **Qué calla** de mi Mapa. Para cada una dame: (a) versión demasiado técnica, (b) versión que sí diría con mi voz, (c) versión que no diría, (d) versión que quiero practicar. Respeta mi umbral: traduzco siempre sin perder rigor, y nunca sueno a vendehumos.\n\n';
+  md += '4. A partir de mi "suena a / no suena a" y mis reglas, devuélveme mis **5 reglas de voz finales**, claras y accionables. Mantén fija esta: "Le hablo a mi paciente, no al fisio que me juzga".\n\n';
+  md += '5. Cierra con una síntesis de una línea — "Mi voz de arranque es: ___" — y una mini-guía de cómo aplicar esta voz cuando escriba una pieza (lo usaré en la próxima clase, De idea a pieza).\n\n';
+  md += 'No me des teoría. Dame algo que pueda usar ya."*\n\n';
+  md += '---\n\n';
+  md += '*Generado desde Identidad Comunicativa · Academia de Fisioterapia Digital*\n';
+  var blob = new Blob([md], {type:'text/markdown;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'voz-de-arranque-'+nombre.split(' ')[0].toLowerCase()+'-'+new Date().toISOString().slice(0,10)+'.md';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Descargado. Pégalo junto con tu Mapa de Empatía en la IA.');
+}
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3500);
+}
+</script>
+<script>
+/* ===== MODO PREVIEW · sin login ni Supabase (solo para que Cris revise la UX) ===== */
+doLogin = function(){ enterDemo(); };
+saveProgress = async function(){ mostrarAutosave('guardado','Modo preview · no se guarda en base de datos'); actualizarProgreso(); };
+cargarProgreso = async function(){ /* no-op en preview */ };
+function enterDemo(){
+  alumnoId = 'demo';
+  alumnoNombre = 'Cris (preview)';
+  document.getElementById('user-name').textContent = 'Preview';
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-screen').style.display = 'block';
+}
+enterDemo();
+</script>
+</body>
+</html>
