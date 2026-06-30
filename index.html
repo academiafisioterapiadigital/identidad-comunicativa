@@ -267,7 +267,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <div class="toast" id="toast"></div>
 <script>
 const SUPABASE_URL = 'https://xmtmezkoebowgsbxeenv.supabase.co';
-const SUPABASE_KEY = 'TU_CLAVE_AQUI';
+const SUPABASE_KEY = 'sb_publishable_rrBIvhm28Cgpb13g9daXZQ_yoc8HOHc';
 const { createClient } = supabase;
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 let alumnoId = null;
@@ -487,7 +487,7 @@ function showToast(msg) {
 }
 </script>
 <script>
-/* ===== MODO PREVIEW · sin login ni Supabase (solo para que Cris revise la UX) ===== */
+/* ===== MODO PREVIEW · sin login ni  (solo para que Cris revise la UX) ===== */
 doLogin = function(){ enterDemo(); };
 saveProgress = async function(){ mostrarAutosave('guardado','Modo preview · no se guarda en base de datos'); actualizarProgreso(); };
 cargarProgreso = async function(){ /* no-op en preview */ };
